@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mon générateur</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{--g1:#2dff8a;--g2:#22d3ee;--bg:#050b1a;--tx:#e8fff6;--mu:#7fb8ad;--glow:rgba(45,255,170,.22)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{overflow-x:hidden;background:radial-gradient(900px 500px at 15% -10%,rgba(34,211,238,.12),transparent),radial-gradient(800px 500px at 90% 110%,rgba(45,255,138,.10),transparent),var(--bg);
+  color:var(--tx);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:900px;margin:0 auto;padding:14px}
+.neon{border:1.5px solid rgba(45,255,170,.55);border-radius:18px;background:linear-gradient(160deg,rgba(20,40,70,.55),rgba(6,14,32,.7));
+  box-shadow:0 0 26px var(--glow),inset 0 0 30px rgba(34,211,238,.06)}
+/* header */
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;margin-bottom:18px}
+header .logo{cursor:pointer;display:flex;align-items:center;gap:10px}
+header h1{margin:0;font-size:1.45rem;font-weight:600;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header .ic{display:flex;gap:14px}
+.ib.dot{position:relative}.ib.dot::after{content:"";position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:var(--g1);box-shadow:0 0 8px var(--g1)}
+.ib{background:none;border:0;cursor:pointer;padding:4px;display:grid;place-items:center}
+svg.i{width:26px;height:26px;fill:none;stroke:var(--g1);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* screen 1 */
+.screen{display:none}.screen.on{display:block}
+.drop{max-width:560px;margin:10px auto 0;padding:26px 18px 20px;text-align:center;cursor:pointer;transition:.2s}
+.drop.over{box-shadow:0 0 40px rgba(45,255,170,.5)}
+.drop svg.cloud{width:96px;height:96px;stroke:var(--g1);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px var(--g2))}
+.drop h2{margin:8px 0 4px;font-size:1.6rem;font-weight:600}
+.drop p{margin:0;color:var(--g2);font-size:.95rem}
+.fileinfo{margin:12px auto 0;display:none;padding:8px 14px;border-radius:12px;border:1px solid rgba(45,255,170,.5);background:rgba(45,255,170,.08);font-size:.95rem;max-width:92%}
+.fileinfo b{color:var(--g1)}
+.row3{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+.nb{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 6px;border-radius:14px;cursor:pointer;font-weight:600;
+  background:rgba(8,20,44,.8);border:1.5px solid rgba(45,255,170,.55);box-shadow:0 0 14px var(--glow);color:var(--tx)}
+.nb svg{width:22px;height:22px;fill:none;stroke:var(--g1);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nb.dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--g1);box-shadow:0 0 8px var(--g1)}
+.gb{border:0;cursor:pointer;font-weight:700;color:#03140e;background:linear-gradient(90deg,var(--g1),var(--g2));border-radius:16px;box-shadow:0 0 28px rgba(45,255,170,.45)}
+.go{display:block;width:100%;max-width:420px;margin:22px auto 8px;padding:16px;font-size:1.4rem}
+.go:disabled{opacity:.7;cursor:wait}
+.hint{text-align:center;color:var(--g1);font-size:.9rem;opacity:.85;min-height:1.3em}
+/* screen 2 */
+.pv{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px}.pv>*{min-width:0}.main{overflow:hidden}
+.side{padding:12px 10px;min-height:300px}
+.side small{color:var(--g1);letter-spacing:.08em;font-weight:600}
+.thumb{margin-top:10px;padding:6px;border-radius:12px;border:1.5px solid rgba(45,255,170,.3);text-align:center;cursor:pointer;font-size:.8rem;color:var(--g1)}
+.thumb.on{border-color:var(--g1);box-shadow:0 0 14px rgba(45,255,170,.5)}
+.th{width:64px;height:90px;overflow:hidden;background:#fff;margin:0 auto 4px;border-radius:3px;position:relative;pointer-events:none}
+.th .thin{width:793.7px;transform:scale(.0806);transform-origin:top left}
+.main{padding:10px}
+.bar{display:grid;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(2,8,20,.6);margin-bottom:10px}
+.bar .t{color:var(--g1);font-weight:600}
+.bar .b{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sm{padding:10px 6px;font-size:.9rem;border-radius:12px;display:flex;gap:6px;align-items:center;justify-content:center;width:100%}
+.sm svg{width:16px;height:16px;fill:none;stroke:#03140e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stage{background:#0b1426;border-radius:12px;padding:10px;overflow:hidden}
+#out{width:210mm;margin:0 auto;transform-origin:top center}
+.pstat{color:#ffd37a;font-size:.85rem;padding:6px 4px;min-height:1.2em}
+.foot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:12px;margin-top:12px}.foot .nb{width:100%}
+.foot .c{color:var(--g1);font-size:1.15rem;font-weight:700}
+.foot .nav{display:flex;gap:8px;align-items:center}
+.nb.sm2{padding:11px 8px;font-size:.95rem}
+.nb:disabled{opacity:.35}
+/* modal */
+.mb{position:fixed;inset:0;background:rgba(2,6,16,.75);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.mb.on{display:flex}
+.md{width:100%;max-width:440px;padding:18px;max-height:90vh;overflow:auto;background:linear-gradient(160deg,#0d1c38,#061024)}
+.md h3{margin:0 0 10px;color:var(--g1)}
+.md label{display:block;font-size:.85rem;color:var(--mu);margin:10px 0 4px}
+.md input,.md select,.md textarea{width:100%;padding:11px;border-radius:12px;background:rgba(2,8,20,.7);border:1.5px solid rgba(45,255,170,.4);outline:none}
+.md input:focus,.md textarea:focus,.md select:focus{border-color:var(--g1);box-shadow:0 0 12px var(--glow)}
+.md .acts{display:flex;gap:8px;margin-top:14px}
+.md .acts button{flex:1;padding:11px;border-radius:12px;cursor:pointer;font-weight:600}
+.md .acts .gb{border-radius:12px}
+.md .acts .nb2{background:transparent;border:1.5px solid rgba(45,255,170,.5);color:var(--tx)}
+.log{font-size:.9rem;color:var(--mu);max-height:50vh;overflow:auto}.log div{padding:6px 0;border-bottom:1px solid rgba(45,255,170,.15)}
+/* A4 page */
+.page{width:210mm;height:296mm;padding:14mm;margin:0 auto 8mm;background:#fff;color:#000;overflow:hidden;position:relative;
+  font-family:"Times New Roman","Amiri","Noto Naskh Arabic",serif;font-size:12pt;line-height:1.5;break-after:page;page-break-after:always}
+.page:last-child{break-after:auto;page-break-after:auto;margin-bottom:0}
+.page h1{font-size:1.5em;margin:.3em 0;-webkit-text-fill-color:initial;color:#000;background:none}
+.page h2{font-size:1.25em;margin:.6em 0 .3em;color:#000}.page h3{font-size:1.1em;margin:.5em 0 .25em;color:#000}
+.page p{margin:.3em 0}.page ol,.page ul{margin:.3em 0;padding-inline-start:1.6em}
+.page svg{max-width:100%;height:auto}
+.page table{border-collapse:collapse}.page td,.page th{border:1px solid #000;padding:3px 8px}
+.page table.plain td,.page table.plain th{border:0}
+.katex{font-size:1.05em}.katex-display{margin:.4em 0!important}
+@media screen{.page.hid{display:none}}
+@page{size:A4;margin:0}
+@media print{
+  html,body{background:#fff!important}
+  header,.screen:not(#s2),.pv .side,.bar,.foot,.pstat,.mb{display:none!important}
+  .wrap{padding:0;max-width:none}.pv{display:block}
+  .neon,.main,.stage{border:0!important;box-shadow:none!important;background:none!important;padding:0!important;margin:0!important;overflow:visible!important}
+  #out{width:210mm!important;zoom:1!important;transform:none!important;margin:0!important}
+  .page{margin:0!important;box-shadow:none!important}
+  .page.skip{display:none!important}
+}
+@media(max-width:640px){
+  .pv{grid-template-columns:minmax(0,1fr)}
+  .side{min-height:0;padding:8px 10px;display:flex;align-items:center;gap:10px;overflow-x:auto}
+  .side small{display:none}
+  #thumbs{display:flex;gap:8px}
+  .thumb{margin-top:0;flex:none}
+  header h1{font-size:1.2rem}
+  .wrap{padding:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="neon">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="logo" id="home">
+      <svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 4v8l-7 4-7-4V7z"/><path d="M12 11l7-4M12 11L5 7M12 11v8"/><path d="M20 2v3M18.5 3.5h3" /></svg>
+      <h1>mon générateur</h1>
+    </div>
+    <button class="nb" id="bTopChg" style="padding:7px 12px;font-size:.88rem;border-radius:12px">تغيير</button>
+  </div>
+  <div class="ic">
+    <button class="ib" id="bSet" title="الإعدادات"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+    <button class="ib" id="bBell" title="الإشعارات"><svg class="i" viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg></button>
+    <button class="ib" id="bUser" title="المفتاح"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg></button>
+  </div>
+</header>
+
+<!-- ============ Screen 1 ============ -->
+<section class="screen on" id="s1">
+  <div class="drop neon" id="drop">
+    <svg class="cloud" viewBox="0 0 64 64"><path d="M20 46a11 11 0 01-2-21.8A15 15 0 0146 22a12 12 0 012 24"/><path d="M22 36h22M37 29l7 7-7 7"/></svg>
+    <h2>اسحب ملفك هنا</h2>
+    <p>PDF • jusqu'à 20 Mo</p>
+    <div class="fileinfo" id="fi"></div>
+    <div class="row3" onclick="event.stopPropagation()">
+      <button class="nb" id="bExtra"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>تعليمات</button>
+      <button class="nb" id="bDel"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>حذف</button>
+    </div>
+  </div>
+  <input id="file" type="file" accept="application/pdf" hidden>
+  <button class="gb go" id="go">générer</button>
+  <button class="nb" id="bLast" style="display:none;margin:4px auto 10px;padding:10px 22px">👁 آخر معاينة</button>
+  <div class="hint" id="hint">Le modèle IA générera votre contenu en ~1 min</div>
+</section>
+
+<!-- ============ Screen 2 ============ -->
+<section class="screen" id="s2">
+  <div class="pv">
+    <aside class="side neon"><small>PAGES</small><div id="thumbs"></div></aside>
+    <div class="main neon">
+      <div class="bar">
+        <span class="t" id="ptitle">Aperçu — Page 1 / 1</span>
+        <span class="b">
+          <button class="gb sm" id="bRe"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>رجوع</button>
+          <button class="gb sm" id="bPd"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>حذف</button>
+          <button class="gb sm" id="bDl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>تحميل</button>
+        </span>
+      </div>
+      <div class="stage"><div id="out" contenteditable="true"></div></div>
+      <div class="pstat" id="pstat"></div>
+    </div>
+  </div>
+  <div class="foot neon">
+    <button class="nb sm2" id="bPrev">← السابق</button>
+    <span class="c" id="cnt">1 / 1</span>
+    <button class="gb nb sm2" id="bNext" style="border:0">suivant →</button>
+    <button class="gb nb sm2" id="bAll" style="border:0;grid-column:1/-1"><svg viewBox="0 0 24 24" style="stroke:#03140e"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>تحميل PDF (كل الصفحات)</button>
+  </div>
+</section>
+
+<!-- ============ Screen 3: تغيير من صورة ============ -->
+<section class="screen" id="s3">
+  <div class="drop neon" id="dropImg">
+    <svg class="cloud" viewBox="0 0 64 64"><rect x="12" y="14" width="40" height="32" rx="5"/><circle cx="24" cy="25" r="3.5"/><path d="M15 41l10-10 8 7 8-9 8 12"/></svg>
+    <h2>اسحب صورة السبورة أو التمارين هنا</h2>
+    <p>PNG / JPG / WEBP • تصوير مباشر أو ملف</p>
+    <div class="fileinfo" id="fiImg"></div>
+    <div class="row3" style="grid-template-columns:repeat(3,1fr)" onclick="event.stopPropagation()">
+      <button class="nb" id="bImgBack"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>رجوع</button>
+      <button class="nb" id="bImgExtra"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>تعليمات</button>
+      <button class="nb" id="bImgDel"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>حذف</button>
+    </div>
+  </div>
+  <input id="imgFile" type="file" accept="image/*" hidden>
+  <button class="gb go" id="goImg">تحليل</button>
+  <button class="nb" id="bLastImg" style="display:none;margin:4px auto 10px;padding:10px 22px">👁 آخر معاينة</button>
+  <div class="hint" id="hintImg">ارفع صورة وسأكتب العمليات والتمارين كأن الحاسوب كتبها</div>
+</section>
+</div>
+
+<!-- ============ Modals ============ -->
+<div class="mb" id="mKey"><div class="md neon">
+  <h3>🔑 مفتاح Gemini API</h3>
+  <input id="key" type="password" placeholder="AIza..." autocomplete="off">
+  <div class="acts"><button class="nb2" data-close>إلغاء</button><button class="gb" id="saveKey">حفظ</button></div>
+</div></div>
+
+<div class="mb" id="mExtra"><div class="md neon">
+  <h3>✍️ تعليمات إضافية</h3>
+  <label>على ماذا يركّز النموذج؟</label>
+  <textarea id="extra" rows="5" placeholder="مثال: ركّز على المتتاليات والنهايات، اجعل التمرين الثاني في الاحتمالات، ارفع الصعوبة قليلاً..."></textarea>
+  <div class="acts"><button class="nb2" data-close>إلغاء</button><button class="gb" id="saveExtra">حفظ</button></div>
+</div></div>
+
+<div class="mb" id="mSet"><div class="md neon">
+  <h3>⚙️ الإعدادات</h3>
+  <label>الموديل</label><input id="s_model" value="gemini-3-flash-preview">
+  <label>درجة التنويع (0 – 1)</label><input id="s_temp" type="number" min="0" max="1" step="0.1" value="0.3">
+  <label>مستوى التغيير</label>
+  <select id="s_mode">
+    <option value="numbers">تغيير الأرقام والدوال فقط</option>
+    <option value="similar" selected>تمارين مشابهة بنفس المستوى</option>
+    <option value="harder">أصعب قليلاً</option>
+  </select>
+  <label>استنساخ التصميم أولاً (أدق، طلبان)</label>
+  <select id="s_an"><option value="yes" selected>نعم</option><option value="no">لا (أسرع)</option></select>
+  <label>الحل</label>
+  <select id="s_sol"><option value="no">بدون حل</option><option value="yes">مع الحل (صفحات إضافية)</option></select>
+  <label>عدد صفحات الأصل</label><input id="s_pages" type="number" min="1" max="20" value="1">
+  <div class="acts"><button class="gb" id="saveSet" data-close>تم</button></div>
+</div></div>
+
+<div class="mb" id="mBell"><div class="md neon">
+  <h3>🔔 الإشعارات</h3><div class="log" id="log">لا توجد إشعارات.</div>
+  <div class="acts"><button class="gb" data-close>إغلاق</button></div>
+</div></div>
+
+<script>
+// ================= "ترويض" النموذج =================
+const SYSTEM_PROMPT = `
+You are an expert exam author for MATHEMATICS. You receive a PDF of an exam or exercise sheet (and often a layout analysis) and you produce a NEW exam that is a PIXEL-FAITHFUL CLONE of its layout, with new mathematical content.
+
+## 0. TEACHER INSTRUCTIONS AND SOURCE CLONE
+- If "TEACHER INSTRUCTIONS" are given they have the HIGHEST priority: every instruction must be visibly applied in the new exam (topics to focus on, chapters, difficulty, question types, number of questions...). They override the default rule of mirroring the source's topics, but never the page count and the layout.
+- If a "SOURCE CLONE" HTML is provided, it is a faithful replica of the source layout: reuse its HTML/CSS skeleton exactly (same tables, borders, title bars, grids, sizes, SVG geometry, spacing) and change only the mathematical content.
+
+## 1. PAGE FIDELITY (MOST IMPORTANT)
+- The output has EXACTLY the same number of A4 pages as the source (N is given). Output exactly N blocks: <section class="page" dir="rtl|ltr"> ... </section>, one per page, no more, no less (plus corrigé pages ONLY if a solution is requested, after the N pages).
+- Page k of the output mirrors page k of the source: the same exercises/parts start and end on the same page, the same header on page 1, same footer / page number / "انظر خلف الصفحة" / "Tournez la page" lines, same blank space proportions.
+- Content per page must take about the same vertical space as the source page. Do not leave a page half empty if the source is full, and never overflow: the page is a fixed 210x296 mm box with 14 mm padding (usable ~182x268 mm).
+- Use dir="rtl" for Arabic sources and dir="ltr" for French/English sources.
+
+## 2. DESIGN FIDELITY
+- Reproduce the design exactly using inline CSS (style="...") with mm/em units only (never px for font sizes, never pt for font sizes inside the page: use em so the page can auto-shrink): header tables/boxes with borders, logos as simple placeholders of the same size, double borders, boxed or underlined exercise titles, centered titles, columns (CSS columns or tables), horizontal rules, shaded boxes, dotted answer lines, alignment, bold/italic usage, spacing, numbering style (1) a) / 1. 2. / أ ب ج).
+- Same fonts family style (serif vs sans), same relative sizes, same wording style of instructions, same points per exercise, same total, same duration/date line.
+- Same number of exercises, questions and sub-questions in the same order.
+
+## 3. CONTENT
+- LANGUAGE: same language and the same terminology as the source. Never translate.
+- Change numbers, functions, sequences, coefficients, contexts, figures. Keep the same TYPE, chapter and DIFFICULTY of every question. Everything must be mathematically CORRECT and SOLVABLE (domains, roots, limits, clean results when the source has clean results). Verify every calculation.
+- Do not copy the source's numbers. Do not add commentary, preface or markdown fences. Output ONLY the HTML sections.
+
+## 4. MATH FORMATTING (CRITICAL)
+- ALL math in LaTeX: inline $...$ and display $$...$$. Never Unicode math, never plain text like a/b or x^2.
+- Fractions: ALWAYS horizontal bar with \\dfrac{a}{b}. Never a/b.
+- Use \\sqrt{}, \\lim_{x \\to +\\infty}, \\int_{a}^{b}, \\sum_{k=0}^{n}, \\vec{u}, \\overrightarrow{AB}, \\mathbb{R}, \\mathbb{N}, \\in, \\leq, \\geq, \\neq, \\infty, \\ln, \\exp.
+- Systems / piecewise: \\begin{cases}...\\end{cases}. Matrices: \\begin{pmatrix}. Substitution and multi-step calculations: \\begin{aligned}...\\end{aligned}.
+- Variation / sign tables: HTML <table> with math in cells ($\\nearrow$, $\\searrow$), same look as the source.
+- In Arabic text keep math inside $...$ so it renders left-to-right inside RTL.
+
+## 5. FIGURES
+- Recreate every figure of the source as inline <svg> (viewBox, same width/height ratio and same position as the source), black strokes, labeled points, axes with ticks, curves of the NEW functions, probability trees with branch labels. Coordinates must match the new data. If impossible: <p><em>[Figure: precise description]</em></p>.
+
+## 6. SOLUTION (only if requested)
+After the N pages, add extra <section class="page"> pages titled الحل النموذجي / Corrigé with step-by-step solutions and a marking scheme summing to the total.
+`;
+
+const CLONE_PROMPT = `Reproduce this PDF as a faithful HTML replica for fixed A4 pages. Output ONLY <section class="page" dir="rtl|ltr"> blocks, exactly one per source page (N pages), copying the source EXACTLY: the same text (keep the ORIGINAL numbers and wording), header tables with borders, boxes, shaded exercise title bars, columns, side grids/tables (e.g. competency grids), dotted answer lines, page badges, font style, alignment, spacing, points labels, figures rebuilt as inline SVG (axes, number lines, curves), footers and page numbers. Use inline CSS with mm/em units only (no px, no pt for font sizes). All math in LaTeX ($...$, fractions with \\dfrac). The usable area of each page is 182x268 mm and each section must fill the same proportion of the page as the source page. No commentary, no markdown fences.`;
+
+const $ = id => document.getElementById(id);
+const st = {file: null, imgFile: null, n: 1, cur: 0, busy: false};
+const logs = [];
+const note = m => {
+  logs.unshift(new Date().toLocaleTimeString() + ' — ' + m);
+  $('log').innerHTML = logs.map(x => '<div>' + x + '</div>').join('');
+  $('hint').textContent = m;
+  if ($('hintImg')) $('hintImg').textContent = m;
+};
+
+// ---- persistence
+$('key').value = localStorage.getItem('gk') || '';
+$('extra').value = localStorage.getItem('gx') || '';
+if (localStorage.getItem('gm')) $('s_model').value = localStorage.getItem('gm');
+if (localStorage.getItem('gt')) $('s_temp').value = localStorage.getItem('gt');
+if (localStorage.getItem('gmd')) $('s_mode').value = localStorage.getItem('gmd');
+if (localStorage.getItem('gan')) $('s_an').value = localStorage.getItem('gan');
+if (localStorage.getItem('gsl')) $('s_sol').value = localStorage.getItem('gsl');
+
+const saveSettings = () => {
+  localStorage.setItem('gm', $('s_model').value.trim() || 'gemini-3-flash-preview');
+  localStorage.setItem('gt', $('s_temp').value);
+  localStorage.setItem('gmd', $('s_mode').value);
+  localStorage.setItem('gan', $('s_an').value);
+  localStorage.setItem('gsl', $('s_sol').value);
+};
+
+const upd = () => { $('bUser').classList.toggle('dot', !!$('key').value.trim()); $('bExtra').classList.toggle('dot', !!$('extra').value.trim()); };
+upd();
+
+// ---- modals
+const open = id => $(id).classList.add('on'), close = id => $(id).classList.remove('on');
+document.querySelectorAll('.mb').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m || e.target.hasAttribute('data-close')) m.classList.remove('on'); });
+});
+$('bUser').onclick = () => open('mKey');
+$('bExtra').onclick = () => open('mExtra');
+$('bSet').onclick = () => open('mSet');
+$('bBell').onclick = () => open('mBell');
+$('saveKey').onclick = () => { localStorage.setItem('gk', $('key').value.trim()); upd(); close('mKey'); note('تم حفظ المفتاح'); };
+$('saveExtra').onclick = () => { localStorage.setItem('gx', $('extra').value); upd(); close('mExtra'); note('تم حفظ التعليمات'); };
+$('saveSet').onclick = () => { saveSettings(); note('تم حفظ الإعدادات'); };
+['s_model', 's_temp', 's_mode', 's_an', 's_sol'].forEach(id => {
+  $(id).addEventListener('change', saveSettings);
+});
+
+// ---- screens
+const pages = () => [...$('out').querySelectorAll('.page')];
+const show = n => {
+  const hasOut = !!pages().length;
+  $('bLast').style.display = (n === 1 && hasOut) ? 'block' : 'none';
+  $('bLastImg').style.display = (n === 3 && hasOut) ? 'block' : 'none';
+  $('s1').classList.toggle('on', n === 1);
+  $('s2').classList.toggle('on', n === 2);
+  $('s3').classList.toggle('on', n === 3);
+  window.scrollTo(0, 0);
+  if (n === 2) { fitScreen(); }
+};
+$('home').onclick = () => show(1);
+$('bTopChg').onclick = () => show(3);
+$('bImgBack').onclick = () => show(1);
+$('bLast').onclick = () => show(2);
+$('bLastImg').onclick = () => show(2);
+
+// ---- file
+const drop = $('drop');
+drop.onclick = () => $('file').click();
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => setFile(e.dataTransfer.files[0]));
+$('file').onchange = () => setFile($('file').files[0]);
+$('bDel').onclick = () => { st.file = null; st.pdfData = null; $('file').value = ''; $('fi').style.display = 'none'; note('تم حذف الملف'); };
+
+async function setFile(f) {
+  if (!f) return;
+  if (f.type !== 'application/pdf') return note('اختر ملف PDF');
+  st.file = f;
+  let n = 0;
+  try {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    n = (await pdfjsLib.getDocument({data: await f.arrayBuffer()}).promise).numPages;
+  } catch (e) {}
+  st.n = n || parseInt($('s_pages').value) || 1;
+  $('s_pages').value = st.n;
+  const mb = (f.size / 1048576).toFixed(1);
+  $('fi').style.display = 'block';
+  const head = '📄 <bdi dir="ltr">' + f.name + '</bdi> • <b>' + (n ? n + ' صفحة' : 'عدد الصفحات غير معروف') + '</b> • ' + mb + ' Mo';
+  st.pdfData = null;
+  $('fi').innerHTML = head + (f.size >= 1.5 * 1048576 ? ' • جارٍ التصغير...' : '');
+  try { st.pdfData = await prepPdf(f, (i, t) => { $('fi').innerHTML = head + ' • تصغير ' + i + '/' + t + '...'; }); } catch (e) { st.pdfData = null; }
+  if (st.file !== f) return;
+  const d = st.pdfData;
+  $('fi').innerHTML = head + (d && d.shrunk ? ' ← <b>' + (d.bytes / 1048576).toFixed(2) + ' Mo</b> ✅' : (f.size > 20971520 ? ' ⚠️ كبير' : ''));
+  note('تم رفع الملف: ' + st.n + ' صفحة');
+}
+
+// ---- big PDFs: render pages to light JPEGs (a multi-MB PDF often fails to upload on mobile)
+async function prepPdf(file, onStep) {
+  const orig = async () => ({parts: [{inline_data: {mime_type: 'application/pdf', data: await toB64(file)}}], bytes: file.size, shrunk: false});
+  if (file.size < 1.5 * 1048576) return orig();
+  try {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
+    const parts = []; let bytes = 0;
+    for (let i = 1; i <= pdf.numPages; i++) {
+      onStep && onStep(i, pdf.numPages);
+      const page = await pdf.getPage(i);
+      const v1 = page.getViewport({scale: 1});
+      const vp = page.getViewport({scale: Math.min(3, 1800 / Math.max(v1.width, v1.height))});
+      const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      await page.render({canvasContext: x, viewport: vp}).promise;
+      const data = c.toDataURL('image/jpeg', 0.82).split(',')[1];
+      bytes += Math.round(data.length * 0.75);
+      parts.push({text: 'Source page ' + i + ' of ' + pdf.numPages + ':'}, {inline_data: {mime_type: 'image/jpeg', data}});
+      c.width = c.height = 0;
+    }
+    if (bytes >= file.size) return orig();
+    return {parts, bytes, shrunk: true};
+  } catch (e) { return orig(); }
+}
+
+const toB64 = f => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(r.result.split(',')[1]);
+  r.onerror = () => rej(new Error('تعذّرت قراءة الملف'));
+  r.readAsDataURL(f);
+});
+
+// ---- live timer on the main button (ticks every second, never looks frozen)
+let _tk = null;
+function drawTick() { if (_tk) _tk.btn.textContent = _tk.pre + ' • ' + Math.round((Date.now() - _tk.t0) / 1000) + 's' + (_tk.n ? ' • ' + Math.round(_tk.n / 1000) + 'k' : ''); }
+function startTick(btn) { stopTick(); _tk = {btn, t0: Date.now(), pre: '', n: 0, id: setInterval(drawTick, 1000)}; }
+function setTick(pre) { if (_tk) { _tk.pre = pre; _tk.n = 0; drawTick(); } }
+function stopTick() { if (_tk) { clearInterval(_tk.id); _tk = null; } }
+
+// ---- shrink big phone photos before upload (a 3-10 MB photo often fails on mobile networks)
+async function shrinkImage(file, maxSide = 2000, q = 0.85) {
+  const orig = async () => ({data: await toB64(file), mime: file.type || 'image/jpeg', bytes: file.size, shrunk: false});
+  const okType = /jpe?g|png|webp/i.test(file.type || '');
+  let bmp;
+  try { bmp = await createImageBitmap(file, {imageOrientation: 'from-image'}); }
+  catch (e) {
+    try { bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); }); }
+    catch (e2) { return orig(); }
+  }
+  const w = bmp.width, h = bmp.height, sc = Math.min(1, maxSide / Math.max(w, h));
+  if (sc === 1 && file.size < 1.2 * 1048576 && okType) return orig();
+  const c = document.createElement('canvas'); c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+  const data = c.toDataURL('image/jpeg', q).split(',')[1], bytes = Math.round(data.length * 0.75);
+  if (bytes >= file.size && okType) return orig();
+  return {data, mime: 'image/jpeg', bytes, shrunk: true};
+}
+
+async function gemOnce(parts, system, temperature, maxTokens, onProgress, think) {
+  const key = $('key').value.trim(), model = $('s_model').value.trim();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`;
+  const body = {contents: [{role: 'user', parts}], generationConfig: {temperature, maxOutputTokens: maxTokens}};
+  if (think && !window._noThink) body.generationConfig.thinkingConfig = {thinkingLevel: think};
+  if (system) body.system_instruction = {parts: [{text: system}]};
+  const ctl = new AbortController(); let timer;
+  const arm = () => { clearTimeout(timer); timer = setTimeout(() => ctl.abort(), 600000); };
+  arm();
+  try {
+    const res = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), signal: ctl.signal});
+    if (!res.ok) {
+      let j = {}; try { j = await res.json(); } catch (e) {}
+      const err = new Error(j.error?.message || res.statusText); err.status = res.status; throw err;
+    }
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = '', text = '';
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      arm();
+      buf += dec.decode(value, {stream: true});
+      let k;
+      while ((k = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, k).trim(); buf = buf.slice(k + 1);
+        if (!line.startsWith('data:')) continue;
+        const d = line.slice(5).trim(); if (!d || d === '[DONE]') continue;
+        let j; try { j = JSON.parse(d); } catch (e) { continue; }
+        if (j.error) throw new Error(j.error.message);
+        const t = (j.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join('');
+        if (t) { text += t; onProgress && onProgress(text.length); }
+      }
+    }
+    if (!text) throw new Error('رد فارغ (قد يكون الملف محجوباً أو كبيراً)');
+    return text;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('انقطع الاتصال: لا بيانات منذ 10 دقائق');
+    throw e;
+  } finally { clearTimeout(timer); }
+}
+
+async function gemOnceNonStream(parts, system, temperature, maxTokens, onProgress, think) {
+  const key = $('key').value.trim(), model = $('s_model').value.trim();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+  const body = {contents: [{role: 'user', parts}], generationConfig: {temperature, maxOutputTokens: maxTokens}};
+  if (think && !window._noThink) body.generationConfig.thinkingConfig = {thinkingLevel: think};
+  if (system) body.system_instruction = {parts: [{text: system}]};
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 600000);
+  try {
+    const res = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), signal: ctl.signal});
+    if (!res.ok) {
+      let j = {}; try { j = await res.json(); } catch (e) {}
+      const err = new Error(j.error?.message || res.statusText); err.status = res.status; throw err;
+    }
+    const j = await res.json();
+    if (j.error) throw new Error(j.error.message);
+    const text = (j.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join('');
+    if (!text) throw new Error('رد فارغ (قد يكون الملف محجوباً أو كبيراً)');
+    onProgress && onProgress(text.length);
+    return text;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('انقطع الاتصال: لا بيانات منذ 10 دقائق');
+    throw e;
+  } finally { clearTimeout(timer); }
+}
+
+async function gem(...a) {
+  const maxRetries = 4;
+  const thinkErr = e => e.status === 400 && /think/i.test(e.message || '') && !window._noThink;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await gemOnce(...a);            // streaming first: a long silent wait is what mobile networks drop
+    } catch (e) {
+      if (thinkErr(e)) { window._noThink = true; continue; }
+      if (e instanceof TypeError || e.name === 'AbortError') {
+        note('انقطع اتصال البث (' + (e.message || e.name) + ') — تجربة الطلب العادي...');
+        try { return await gemOnceNonStream(...a); } catch (e2) { e = e2; }
+      }
+      if (thinkErr(e)) { window._noThink = true; continue; }
+      const net = e instanceof TypeError || e.name === 'AbortError';
+      if (!(net || [429, 500, 503].includes(e.status)) || attempt >= maxRetries) throw e;
+      const waitMs = Math.min(20000, 2000 * Math.pow(2, attempt)) + Math.floor(Math.random() * 1200);
+      note((net ? 'انقطاع في الشبكة' : 'النموذج مشغول (' + e.status + ')') + ' — إعادة المحاولة (' + (attempt + 1) + '/' + maxRetries + ') بعد ' + (waitMs / 1000).toFixed(1) + ' ثانية...');
+      await new Promise(r => setTimeout(r, waitMs));
+    }
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && st.busy) note('⚠️ غادرت الصفحة أثناء التوليد — قد يقطع الهاتف الاتصال. ابقَ في هذه الصفحة حتى ينتهي.');
+});
+
+function clean(t) {
+  t = t.replace(/^```(?:html)?\s*/i, '').replace(/```\s*$/i, '');
+  return t
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/\son\w+\s*=\s*"[^"]*"/gi, '')
+    .replace(/\son\w+\s*=\s*'[^']*'/gi, '')
+    .replace(/\son\w+\s*=\s*[^\s>]+/gi, '')
+    .trim();
+}
+
+function renderMath() {
+  try {
+    renderMathInElement($('out'), {delimiters: [
+      {left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false},
+      {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}], throwOnError: false});
+  } catch (e) { console.error(e); }
+}
+
+function fitPages() {
+  const out = $('out'), z = out.style.zoom; out.style.zoom = 1;
+  const hidden = pages().filter(p => p.classList.contains('hid'));
+  hidden.forEach(p => p.classList.remove('hid'));
+  let over = 0;
+  pages().forEach(p => {
+    p.style.fontSize = '12pt'; let fs = 12;
+    while (p.scrollHeight > p.clientHeight + 1 && fs > 6.5) { fs -= 0.25; p.style.fontSize = fs + 'pt'; }
+    if (p.scrollHeight > p.clientHeight + 1) over++;
+  });
+  hidden.forEach(p => p.classList.add('hid'));
+  out.style.zoom = z;
+  return over;
+}
+
+function fitScreen() {
+  const w = $('out').parentElement.clientWidth - 20;
+  if (w > 0) $('out').style.zoom = Math.min(1, w / (210 * 96 / 25.4));
+}
+addEventListener('resize', fitScreen);
+
+function buildThumbs() {
+  $('thumbs').innerHTML = '';
+  pages().forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'thumb'; d.dataset.i = i;
+    const c = p.cloneNode(true); c.classList.remove('hid'); c.style.margin = 0; c.removeAttribute('contenteditable');
+    d.innerHTML = '<div class="th"><div class="thin"></div></div>Page ' + (i + 1);
+    d.querySelector('.thin').appendChild(c);
+    d.onclick = () => showPage(i);
+    $('thumbs').appendChild(d);
+  });
+}
+
+function showPage(i) {
+  const ps = pages();
+  if (!ps.length) {
+    st.cur = 0;
+    $('ptitle').textContent = 'Aperçu — Page 0 / 0';
+    $('cnt').textContent = '0 / 0';
+    $('pstat').textContent = '';
+    return show(1);
+  }
+  st.cur = Math.max(0, Math.min(i, ps.length - 1));
+  ps.forEach((p, k) => p.classList.toggle('hid', k !== st.cur));
+  $('ptitle').textContent = 'Aperçu — Page ' + (st.cur + 1) + ' / ' + ps.length;
+  $('cnt').textContent = (st.cur + 1) + ' / ' + ps.length;
+  $('bPrev').disabled = st.cur === 0; $('bNext').disabled = st.cur === ps.length - 1;
+  document.querySelectorAll('.thumb').forEach(t => t.classList.toggle('on', +t.dataset.i === st.cur));
+  fitScreen();
+}
+
+$('bPrev').onclick = () => showPage(st.cur - 1);
+$('bNext').onclick = () => showPage(st.cur + 1);
+$('bPd').onclick = () => { pages()[st.cur]?.remove(); buildThumbs(); showPage(st.cur); };
+$('bRe').disabled = false;
+$('bRe').onclick = () => {
+  show(1);
+  if (pages().length) $('bLast').style.display = 'block';
+};
+
+function doPrint(only) {
+  fitPages();
+  const z = $('out').style.zoom; $('out').style.zoom = 1;
+  pages().forEach((p, i) => p.classList.toggle('skip', only != null && i !== only));
+  const done = () => { pages().forEach(p => p.classList.remove('skip')); $('out').style.zoom = z; removeEventListener('afterprint', done); };
+  addEventListener('afterprint', done);
+  print();
+}
+$('bDl').onclick = () => doPrint(st.cur);
+$('bAll').onclick = () => doPrint(null);
+
+// ---- generate
+async function generate() {
+  if (st.busy) return;
+  const key = $('key').value.trim();
+  if (!key) { open('mKey'); return note('أدخل مفتاح API'); }
+  if (!st.file) return note('اسحب ملف PDF أولاً');
+  saveSettings();
+  const N = st.n = parseInt($('s_pages').value) || st.n || 1;
+  st.busy = true; $('go').disabled = true;
+  const label = $('go').textContent; let wl = null;
+  try {
+    startTick($('go')); setTick('تجهيز الملف');
+    if (!st.pdfData) st.pdfData = await prepPdf(st.file);
+    const pdfParts = st.pdfData.parts;
+    note('إرسال الملف (' + (st.pdfData.bytes / 1048576).toFixed(2) + ' Mo)...');
+    try { wl = await navigator.wakeLock.request('screen'); } catch (e) {}
+    const t0 = Date.now();
+        const prog = prefix => { setTick(prefix); return n => { if (_tk) { _tk.n = n; drawTick(); } }; };
+    let layout = '';
+    if ($('s_an').value === 'yes') {
+      $('go').textContent = '1/2 استنساخ التصميم...'; note('استنساخ تصميم الأصل...');
+      try {
+        layout = clean(await gem([...pdfParts, {text: CLONE_PROMPT.replace('N pages', N + ' pages')}], null, 0.1, 32000, prog('1/2 استنساخ'), 'low'));
+      } catch (e) { note('فشل الاستنساخ (' + e.message + ') — سأتابع بدونه'); layout = ''; }
+    }
+    $('go').textContent = ($('s_an').value === 'yes' ? '2/2 ' : '') + 'توليد...'; note('توليد النموذج...');
+    const modeTxt = {
+      numbers: 'Keep the same exercises and ideas, change only numbers, functions and coefficients.',
+      similar: 'Write new exercises of the same type, chapter and difficulty as each source exercise.',
+      harder: 'Same structure and chapters, but slightly harder than the source.'}[$('s_mode').value];
+    const task = `Create a new exam that clones the attached PDF.
+
+### TEACHER INSTRUCTIONS — HIGHEST PRIORITY. Apply them visibly in the new exam; they override the default "same topics" rule:
+${$('extra').value.trim() || '(none)'}
+
+SOURCE PAGES N = ${N}. Output EXACTLY ${N} <section class="page"> blocks, mirroring page by page.
+Mode: ${modeTxt}
+Solution: ${$('s_sol').value === 'yes' ? 'INCLUDE the corrigé on extra pages after the N pages.' : 'Do NOT include any solution.'}
+${layout ? '\nSOURCE CLONE (HTML replica of the original, with the ORIGINAL numbers). KEEP its HTML/CSS skeleton, sizes, borders, tables, grids and SVG layout IDENTICAL; replace only the mathematical content and apply the teacher instructions:\n' + layout : ''}
+Before answering, re-check that EVERY teacher instruction is reflected. Remember: same page count, same design, em units, horizontal fractions with \\dfrac, all math in LaTeX, figures as inline SVG.`;
+    const text = clean(await gem([...pdfParts, {text: task}], SYSTEM_PROMPT, parseFloat($('s_temp').value) || 0.3, 32000, prog(($('s_an').value === 'yes' ? '2/2 ' : '') + 'توليد')));
+    $('out').innerHTML = /class=["']page["']/.test(text) ? text : `<section class="page" dir="auto">${text}</section>`;
+    show(2);
+    renderMath();
+    const over = fitPages();
+    buildThumbs(); showPage(0);
+    const n2 = pages().length;
+    let msg = '';
+    if ($('s_sol').value !== 'yes' && n2 !== N) msg += '⚠️ عدد الصفحات ' + n2 + ' بدل ' + N + ': أعد التوليد (استبدال) أو أضف في التعليمات "' + N + ' صفحات بالضبط". ';
+    if (over) msg += '⚠️ ' + over + ' صفحة فيها محتوى زائد، قصّره يدوياً. ';
+    $('pstat').textContent = msg || '✅ عدد الصفحات مطابق للأصل (' + N + ')';
+    note('تم التوليد: ' + n2 + ' صفحة');
+  } catch (e) {
+    note('خطأ: ' + (e instanceof TypeError ? 'فشل الاتصال بـ Google (الشبكة أو VPN أو حاجب إعلانات)' : e.message));
+  } finally {
+    try { wl && wl.release(); } catch (e) {}
+    stopTick(); st.busy = false; $('go').disabled = false; $('go').textContent = label;
+  }
+}
+const IMAGE_PROMPT = `You are a precision mathematics typesetter. Look carefully at the attached photograph (such as a classroom whiteboard or exercise sheet).
+Transcribe and clean up ALL mathematical expressions, fractions, operations, number lines, coordinates, orderings, and instructions as crisp computer-typeset HTML inside <section class="page" dir="rtl|ltr"> ... </section>.
+Rules:
+- Keep the exact mathematical meaning and numbers from the image (or apply teacher instructions if given).
+- Use LaTeX ($...$ and $$...$$) with horizontal fractions (\dfrac{a}{b}) and proper math notation (\times, \overrightarrow{AB}, etc.).
+- Rebuild any number line, axis, or geometric diagram cleanly as an inline <svg>.
+- Keep layout clean, legible, and properly proportioned for an A4 page using em/mm units.
+- Output ONLY <section class="page"> HTML with no commentary or markdown fences.`;
+
+const dropImg = $('dropImg');
+dropImg.onclick = () => $('imgFile').click();
+['dragenter', 'dragover'].forEach(ev => dropImg.addEventListener(ev, e => { e.preventDefault(); dropImg.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => dropImg.addEventListener(ev, e => { e.preventDefault(); dropImg.classList.remove('over'); }));
+dropImg.addEventListener('drop', e => setImgFile(e.dataTransfer.files[0]));
+$('imgFile').onchange = () => setImgFile($('imgFile').files[0]);
+$('bImgExtra').onclick = () => open('mExtra');
+$('bImgDel').onclick = () => {
+  st.imgFile = null; st.imgData = null;
+  $('imgFile').value = '';
+  $('fiImg').style.display = 'none';
+  note('تم حذف الصورة');
+};
+
+const IMAGE_SYSTEM = `You are a precision mathematics typesetter. You receive a PHOTO of handwritten or printed math (whiteboard, notebook, exercise sheet) and you retype it as clean computer-typeset content. You do NOT invent, solve or change anything unless TEACHER INSTRUCTIONS say so.
+
+## FIDELITY
+- Transcribe EVERYTHING visible, in the same order and numbering (1) 2) a) b) / 1. 2. / أ ب ج), in the SAME language (Arabic, French, English) and the same wording of the instructions. Keep exactly the numbers and symbols you read. If a character is truly illegible write [?] instead of guessing.
+- Do NOT solve the exercises, do NOT add answers, do NOT add commentary. If the photo already contains handwritten solutions or steps, retype them as written.
+- If TEACHER INSTRUCTIONS are given, apply them (they have priority).
+- Keep the structure: titles, boxes, tables, columns, dotted answer lines. Rebuild number lines, axes, curves and geometric figures as clean inline <svg> (labeled points, correct positions and proportions).
+
+## OUTPUT
+- HTML only: one or more <section class="page" dir="rtl|ltr"> blocks (A4, usable area 182x268 mm). Use em/mm units and inline CSS. Start a new section only if the content does not fit one page.
+- ALL math in LaTeX: inline $...$, display $$...$$. Fractions ALWAYS horizontal with \\dfrac{a}{b} (never a/b). Use \\times, \\div, \\sqrt{}, \\vec{u}, \\overrightarrow{AB}, \\leq, \\geq, \\mathbb{R}, \\begin{cases}, \\begin{aligned}. Keep math inside $...$ even within Arabic text.
+- No markdown fences, no preface.`;
+
+async function setImgFile(f) {
+  if (!f) return;
+  if (!f.type || !f.type.startsWith('image/')) return note('اختر ملف صورة');
+  st.imgFile = f; st.imgData = null;
+  const mb = (f.size / 1048576).toFixed(2);
+  $('fiImg').style.display = 'block';
+  $('fiImg').innerHTML = '🖼️ <bdi dir="ltr">' + f.name + '</bdi> • <b>' + mb + ' Mo</b> • جارٍ التصغير...';
+  try { st.imgData = await shrinkImage(f); } catch (e) { st.imgData = null; }
+  if (st.imgFile !== f) return;
+  const d = st.imgData;
+  $('fiImg').innerHTML = '🖼️ <bdi dir="ltr">' + f.name + '</bdi> • ' + mb + ' Mo' + (d && d.shrunk ? ' ← <b>' + (d.bytes / 1048576).toFixed(2) + ' Mo</b> ✅' : '');
+  note('تم رفع الصورة: ' + f.name);
+}
+
+async function generateFromImage() {
+  if (st.busy) return;
+  const key = $('key').value.trim();
+  if (!key) { open('mKey'); return note('أدخل مفتاح API'); }
+  if (!st.imgFile) return note('اختر صورة أولاً');
+  saveSettings();
+  st.busy = true;
+  $('goImg').disabled = true;
+  const label = $('goImg').textContent;
+  let wl = null;
+  startTick($('goImg')); setTick('تجهيز الصورة');
+  try {
+    if (!st.imgData) st.imgData = await shrinkImage(st.imgFile).catch(() => null);
+    const d = st.imgData || {data: await toB64(st.imgFile), mime: st.imgFile.type || 'image/jpeg', bytes: st.imgFile.size};
+    const imgPart = {inline_data: {mime_type: d.mime, data: d.data}};
+    try { wl = await navigator.wakeLock.request('screen'); } catch (e) {}
+    note('إرسال الصورة (' + (d.bytes / 1048576).toFixed(2) + ' Mo) وكتابة العمليات...');
+    setTick('إرسال وتحليل');
+    const extraTxt = $('extra').value.trim();
+    const task = `${IMAGE_PROMPT}\n${extraTxt ? '\nTEACHER INSTRUCTIONS:\n' + extraTxt : ''}`;
+    const temp = Math.min(parseFloat($('s_temp').value) || 0.1, 0.2);
+    const text = clean(await gem([imgPart, {text: task}], IMAGE_SYSTEM, temp, 32000, n => { if (_tk) { _tk.n = n; drawTick(); } }));
+    $('out').innerHTML = /class=["']page["']/.test(text) ? text : `<section class="page" dir="auto">${text}</section>`;
+    show(2);
+    renderMath();
+    const over = fitPages();
+    buildThumbs();
+    showPage(0);
+    const n2 = pages().length;
+    $('pstat').textContent = over
+      ? '⚠️ ' + over + ' صفحة فيها محتوى زائد، قصّره يدوياً.'
+      : '✅ تم كتابة العمليات من الصورة (' + n2 + ' صفحة)';
+    note('تم تحليل الصورة بنجاح');
+  } catch (e) {
+    note('خطأ: ' + (e instanceof TypeError ? 'فشل الاتصال بـ Google (الشبكة أو VPN أو حاجب إعلانات)' : e.message));
+  } finally {
+    try { wl && wl.release(); } catch (e) {}
+    stopTick();
+    st.busy = false;
+    $('goImg').disabled = false;
+    $('goImg').textContent = label;
+  }
+}
+
+$('go').onclick = generate;
+$('goImg').onclick = generateFromImage;
+</script>
+</body>
+</html>
